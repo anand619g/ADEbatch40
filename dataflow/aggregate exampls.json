@@ -1,0 +1,74 @@
+{
+	"name": "aggregate exampls",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "DelimitedText23",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "DelimitedText24",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "aggregate1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          txn_id as string,",
+				"          region as string,",
+				"          city as string,",
+				"          category as string,",
+				"          product as string,",
+				"          sales_rep as string,",
+				"          quantity as integer,",
+				"          unit_price as string,",
+				"          discount_pct as string,",
+				"          order_status as string,",
+				"          order_date as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 aggregate(groupBy(region),",
+				"     total_units = sum(quantity),",
+				"          txn_count = count(txn_id),",
+				"          gross_revenue = sum(quantity*toInteger(unit_price))) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          emp_id as string,",
+				"          first_name as string,",
+				"          last_name as string,",
+				"          email as string,",
+				"          department as string,",
+				"          salary as string,",
+				"          bonus_pct as string,",
+				"          hire_date as string,",
+				"          city as string,",
+				"          {Full Name} as string,",
+				"          total_compensation as string,",
+				"          salary_band as string,",
+				"          year as string",
+				"     ),",
+				"     partitionFileNames:['aggregateoutput.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sink1"
+			]
+		}
+	}
+}

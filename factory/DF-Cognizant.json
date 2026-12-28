@@ -1,0 +1,16 @@
+{
+	"name": "DF-Cognizant",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "centralindia",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "7dafa5cf-96f9-4479-9f98-066808f1f36b",
+		"tenantId": "b5938f1e-889b-498e-ab88-c573c36b8a81"
+	}
+}

@@ -1,0 +1,303 @@
+{
+	"name": "aggregateexam",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "DelimitedText25",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				},
+				{
+					"dataset": {
+						"referenceName": "DelimitedText26",
+						"type": "DatasetReference"
+					},
+					"name": "source2"
+				},
+				{
+					"dataset": {
+						"referenceName": "DelimitedText27",
+						"type": "DatasetReference"
+					},
+					"name": "source3"
+				},
+				{
+					"dataset": {
+						"referenceName": "DelimitedText28",
+						"type": "DatasetReference"
+					},
+					"name": "source4"
+				},
+				{
+					"dataset": {
+						"referenceName": "DelimitedText29",
+						"type": "DatasetReference"
+					},
+					"name": "source5"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "DelimitedText31",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				},
+				{
+					"dataset": {
+						"referenceName": "DelimitedText32",
+						"type": "DatasetReference"
+					},
+					"name": "sink2"
+				},
+				{
+					"dataset": {
+						"referenceName": "DelimitedText33",
+						"type": "DatasetReference"
+					},
+					"name": "sink3"
+				},
+				{
+					"dataset": {
+						"referenceName": "DelimitedText34",
+						"type": "DatasetReference"
+					},
+					"name": "sink4"
+				},
+				{
+					"dataset": {
+						"referenceName": "DelimitedText35",
+						"type": "DatasetReference"
+					},
+					"name": "sink5"
+				}
+			],
+			"transformations": [
+				{
+					"name": "aggregate1"
+				},
+				{
+					"name": "aggregate2"
+				},
+				{
+					"name": "aggregate3"
+				},
+				{
+					"name": "aggregate4"
+				},
+				{
+					"name": "aggregate5"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          txn_id as string,",
+				"          region as string,",
+				"          city as string,",
+				"          category as string,",
+				"          product as string,",
+				"          sales_rep as string,",
+				"          quantity as string,",
+				"          unit_price as string,",
+				"          discount_pct as string,",
+				"          order_status as string,",
+				"          order_date as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source(output(",
+				"          txn_id as string,",
+				"          region as string,",
+				"          city as string,",
+				"          category as string,",
+				"          product as string,",
+				"          sales_rep as string,",
+				"          quantity as string,",
+				"          unit_price as string,",
+				"          discount_pct as string,",
+				"          order_status as string,",
+				"          order_date as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source2",
+				"source(output(",
+				"          txn_id as string,",
+				"          region as string,",
+				"          city as string,",
+				"          category as string,",
+				"          product as string,",
+				"          sales_rep as string,",
+				"          quantity as string,",
+				"          unit_price as string,",
+				"          discount_pct as string,",
+				"          order_status as string,",
+				"          order_date as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source3",
+				"source(output(",
+				"          txn_id as string,",
+				"          region as string,",
+				"          city as string,",
+				"          category as string,",
+				"          product as string,",
+				"          sales_rep as string,",
+				"          quantity as string,",
+				"          unit_price as string,",
+				"          discount_pct as string,",
+				"          order_status as string,",
+				"          order_date as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source4",
+				"source(output(",
+				"          txn_id as string,",
+				"          region as string,",
+				"          city as string,",
+				"          category as string,",
+				"          product as string,",
+				"          sales_rep as string,",
+				"          quantity as string,",
+				"          unit_price as string,",
+				"          discount_pct as string,",
+				"          order_status as string,",
+				"          order_date as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source5",
+				"source1 aggregate(groupBy(region,",
+				"          category),",
+				"     net_revenue = sum(toInteger(quantity) * toInteger(unit_price) * (1 -(toInteger(discount_pct) / 100)))) ~> aggregate1",
+				"source2 aggregate(groupBy(category),",
+				"     max_price = max(unit_price),",
+				"          min_price = min(unit_price),",
+				"          avg_price = round(avg(toDouble(unit_price)),2)) ~> aggregate2",
+				"source3 aggregate(groupBy(region),",
+				"     unique_cities = countDistinct(city),",
+				"          completed_rev = sumIf(order_status == 'Completed', toInteger(quantity) * toInteger(unit_price)),",
+				"          lost_rev = sumIf(order_status != 'Completed', toInteger(quantity) * toInteger(unit_price)),",
+				"          product_list = collectUnique(product)) ~> aggregate3",
+				"source4 aggregate(groupBy(sales_rep),",
+				"     completed_orders = countIf(order_status == 'Completed'),",
+				"          cancelled_orders = countIf(order_status == 'Cancelled')) ~> aggregate4",
+				"source5 aggregate(groupBy(region),",
+				"     product_list = collectUnique(product)) ~> aggregate5",
+				"aggregate1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          emp_id as string,",
+				"          first_name as string,",
+				"          last_name as string,",
+				"          email as string,",
+				"          department as string,",
+				"          salary as string,",
+				"          bonus_pct as string,",
+				"          hire_date as string,",
+				"          city as string,",
+				"          {Full Name} as string,",
+				"          total_compensation as string,",
+				"          salary_band as string,",
+				"          year as string",
+				"     ),",
+				"     partitionFileNames:['1.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sink1",
+				"aggregate2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          emp_id as string,",
+				"          first_name as string,",
+				"          last_name as string,",
+				"          email as string,",
+				"          department as string,",
+				"          salary as string,",
+				"          bonus_pct as string,",
+				"          hire_date as string,",
+				"          city as string,",
+				"          {Full Name} as string,",
+				"          total_compensation as string,",
+				"          salary_band as string,",
+				"          year as string",
+				"     ),",
+				"     partitionFileNames:['2.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sink2",
+				"aggregate3 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          emp_id as string,",
+				"          first_name as string,",
+				"          last_name as string,",
+				"          email as string,",
+				"          department as string,",
+				"          salary as string,",
+				"          bonus_pct as string,",
+				"          hire_date as string,",
+				"          city as string,",
+				"          {Full Name} as string,",
+				"          total_compensation as string,",
+				"          salary_band as string,",
+				"          year as string",
+				"     ),",
+				"     partitionFileNames:['3.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sink3",
+				"aggregate4 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          emp_id as string,",
+				"          first_name as string,",
+				"          last_name as string,",
+				"          email as string,",
+				"          department as string,",
+				"          salary as string,",
+				"          bonus_pct as string,",
+				"          hire_date as string,",
+				"          city as string,",
+				"          {Full Name} as string,",
+				"          total_compensation as string,",
+				"          salary_band as string,",
+				"          year as string",
+				"     ),",
+				"     partitionFileNames:['4.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sink4",
+				"aggregate5 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          emp_id as string,",
+				"          first_name as string,",
+				"          last_name as string,",
+				"          email as string,",
+				"          department as string,",
+				"          salary as string,",
+				"          bonus_pct as string,",
+				"          hire_date as string,",
+				"          city as string,",
+				"          {Full Name} as string,",
+				"          total_compensation as string,",
+				"          salary_band as string,",
+				"          year as string",
+				"     ),",
+				"     partitionFileNames:['5.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sink5"
+			]
+		}
+	}
+}

@@ -1,0 +1,86 @@
+{
+	"name": "fullouterjoin",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "DelimitedText15",
+						"type": "DatasetReference"
+					},
+					"name": "empfullouterjoin"
+				},
+				{
+					"dataset": {
+						"referenceName": "DelimitedText16",
+						"type": "DatasetReference"
+					},
+					"name": "deptfullouterjoin"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "DelimitedText17",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "join1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          emp_id as string,",
+				"          emp_name as string,",
+				"          dept_id as string,",
+				"          role as string,",
+				"          salary as string,",
+				"          hire_date as string,",
+				"          city as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> empfullouterjoin",
+				"source(output(",
+				"          dept_id as string,",
+				"          dept_name as string,",
+				"          location as string,",
+				"          manager_name as string,",
+				"          budget as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> deptfullouterjoin",
+				"empfullouterjoin, deptfullouterjoin join(empfullouterjoin@dept_id == deptfullouterjoin@dept_id,",
+				"     joinType:'outer',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> join1",
+				"join1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          emp_id as string,",
+				"          emp_name as string,",
+				"          dept_id as string,",
+				"          role as string,",
+				"          salary as string,",
+				"          hire_date as string,",
+				"          city as string,",
+				"          dept_name as string,",
+				"          location as string,",
+				"          manager_name as string,",
+				"          budget as string",
+				"     ),",
+				"     partitionFileNames:['empdept-fullouterjoin.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sink1"
+			]
+		}
+	}
+}

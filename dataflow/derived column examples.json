@@ -1,0 +1,73 @@
+{
+	"name": "derived column examples",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "DelimitedText21",
+						"type": "DatasetReference"
+					},
+					"name": "derivedcolumn"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "DelimitedText22",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "Fnamelname"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          emp_id as string,",
+				"          first_name as string,",
+				"          last_name as string,",
+				"          email as string,",
+				"          department as string,",
+				"          salary as string,",
+				"          bonus_pct as string,",
+				"          hire_date as string,",
+				"          city as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> derivedcolumn",
+				"derivedcolumn derive(first_name = coalesce(trim(first_name), 'Unknown'),",
+				"          last_name = coalesce(trim(last_name), 'Unknown'),",
+				"          {Full Name} = concat(coalesce(trim(first_name),'Unknown'), \" \", coalesce(trim(last_name),'Unknown')),",
+				"          salary = coalesce(toInteger(salary), 10000),",
+				"          total_compensation = coalesce(toInteger(salary),10000) + (coalesce(toInteger(salary),10000) * coalesce(toInteger(bonus_pct),0) / 100),",
+				"          city = initCap(trim(city)),",
+				"          email = coalesce(email , concat(lower(emp_id), '@company.com')),",
+				"          salary_band = case(coalesce(toInteger(salary), 10000) >= 90000, 'High', coalesce(toInteger(salary), 10000) >= 70000, 'Medium', 'Entry'),",
+				"          year = year(toDate(hire_date , \"yyyy-MM-dd\"))) ~> Fnamelname",
+				"Fnamelname sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          AddressID as string,",
+				"          AddressLine1 as string,",
+				"          AddressLine2 as string,",
+				"          City as string,",
+				"          StateProvince as string,",
+				"          CountryRegion as string,",
+				"          PostalCode as string,",
+				"          rowguid as string,",
+				"          ModifiedDate as string",
+				"     ),",
+				"     partitionFileNames:['Derived Column.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sink1"
+			]
+		}
+	}
+}
